@@ -1,0 +1,367 @@
+CLASS_NAMES: ['Vehicle', 'Pedestrian', 'Cyclist']
+
+TEACHER_CKPT: '../output/waymo_models/wod_mini/transfusion_lidar/v1/ckpt/checkpoint_epoch_36.pth'
+PRETRAINED_MODEL: '../output/waymo_models/wod_mini/second/v1/ckpt/checkpoint_epoch_30.pth'
+PRUNING_RATE: 0.4
+INHERIT: True
+MEA_FILE: './measure_doc_released/SECONDNet_pruning_wod_mini_mfpr.txt'
+# MEA_FILE: './measure_doc/SECONDNet_pruning_wod_mini_mfpr.txt'
+
+DATA_CONFIG:
+    _BASE_CONFIG_: cfgs/dataset_configs/waymo_dataset.yaml
+
+MODEL:
+    NAME: SECONDNet
+
+    VFE:
+        NAME: MeanVFE
+
+    BACKBONE_3D:
+        NAME: VoxelResBackBone8x
+        ACT_FN: ReLU
+        # [input, conv1, conv2, conv3, conv4, output]
+        NUM_FILTERS: [16, 16, 32, 64, 128, 128]
+        LAYER_NUMS: [1, 2, 3, 3, 3, 1]
+        WIDTH: 1.0
+
+    MAP_TO_BEV:
+        NAME: HeightCompression
+        NUM_BEV_FEATURES: 256
+
+    BACKBONE_2D:
+        NAME: BaseBEVBackbone
+
+        LAYER_NUMS: [5, 5]
+        LAYER_STRIDES: [1, 2]
+        NUM_FILTERS: [128, 256]
+        UPSAMPLE_STRIDES: [1, 2]
+        NUM_UPSAMPLE_FILTERS: [256, 256]
+
+    DENSE_HEAD:
+        NAME: AnchorHeadSingle
+        CLASS_AGNOSTIC: False
+
+        USE_DIRECTION_CLASSIFIER: True
+        DIR_OFFSET: 0.78539
+        DIR_LIMIT_OFFSET: 0.0
+        NUM_DIR_BINS: 2
+
+        ANCHOR_GENERATOR_CONFIG: [
+            {
+                'class_name': 'Vehicle',
+                'anchor_sizes': [[4.7, 2.1, 1.7]],
+                'anchor_rotations': [0, 1.57],
+                'anchor_bottom_heights': [0],
+                'align_center': False,
+                'feature_map_stride': 8,
+                'matched_threshold': 0.55,
+                'unmatched_threshold': 0.4
+            },
+            {
+                'class_name': 'Pedestrian',
+                'anchor_sizes': [[0.91, 0.86, 1.73]],
+                'anchor_rotations': [0, 1.57],
+                'anchor_bottom_heights': [0],
+                'align_center': False,
+                'feature_map_stride': 8,
+                'matched_threshold': 0.5,
+                'unmatched_threshold': 0.35
+            },
+            {
+                'class_name': 'Cyclist',
+                'anchor_sizes': [[1.78, 0.84, 1.78]],
+                'anchor_rotations': [0, 1.57],
+                'anchor_bottom_heights': [0],
+                'align_center': False,
+                'feature_map_stride': 8,
+                'matched_threshold': 0.5,
+                'unmatched_threshold': 0.35
+            }
+        ]
+
+        TARGET_ASSIGNER_CONFIG:
+            NAME: AxisAlignedTargetAssigner
+            POS_FRACTION: -1.0
+            SAMPLE_SIZE: 512
+            NORM_BY_NUM_EXAMPLES: False
+            MATCH_HEIGHT: False
+            BOX_CODER: ResidualCoder
+
+        LOSS_CONFIG:
+            LOSS_WEIGHTS: {
+                'cls_weight': 1.0,
+                'loc_weight': 2.0,
+                'dir_weight': 0.2,
+                'code_weights': [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+            }
+
+        POST_PROCESSING:
+            SCORE_THRESH: 0.1
+            NMS_CONFIG:
+                MULTI_CLASSES_NMS: False
+                NMS_TYPE: nms_gpu
+                NMS_THRESH: 0.7
+                NMS_PRE_MAXSIZE: 4096
+                NMS_POST_MAXSIZE: 500
+
+    POST_PROCESSING:
+        RECALL_THRESH_LIST: [0.3, 0.5, 0.7]
+        SCORE_THRESH: 0.1
+        OUTPUT_RAW_SCORE: False
+
+        EVAL_METRIC: waymo
+        EVAL_CLASSES: {
+            'LEVEL_2/AP': [ 'OBJECT_TYPE_TYPE_VEHICLE_LEVEL_2/AP',
+                            'OBJECT_TYPE_TYPE_PEDESTRIAN_LEVEL_2/AP',
+                            'OBJECT_TYPE_TYPE_CYCLIST_LEVEL_2/AP'
+            ],
+            'LEVEL_2/APH': [ 'OBJECT_TYPE_TYPE_VEHICLE_LEVEL_2/APH',
+                             'OBJECT_TYPE_TYPE_PEDESTRIAN_LEVEL_2/APH',
+                             'OBJECT_TYPE_TYPE_CYCLIST_LEVEL_2/APH'
+            ]
+        }
+
+        NMS_CONFIG:
+            MULTI_CLASSES_NMS: False
+            NMS_TYPE: nms_gpu
+            NMS_THRESH: 0.7
+            NMS_PRE_MAXSIZE: 4096
+            NMS_POST_MAXSIZE: 500
+
+    KD_TRANS_BLOCK:
+        ENABLED: True
+        NAME: KDPointTrans_former2anchor
+        CODE_SIZE: 8
+
+        DECODE_FORMER:
+            SCORE_THRESH: 0.0
+            POST_CENTER_RANGE: [-75.2, -75.2, -2, 75.2, 75.2, 4]
+            FEATURE_MAP_STRIDE: 8
+            NUM_CLASS: 3
+
+        POST_PROCESSING:
+            SCORE_THRESH: 0.1
+            NMS_CONFIG:
+                MULTI_CLASSES_NMS: False
+                NMS_TYPE: nms_gpu
+                NMS_THRESH: 0.7
+                NMS_PRE_MAXSIZE: 4096
+                NMS_POST_MAXSIZE: 500
+
+        ALIGN:
+            USE_GT: True
+            TEA_TO_GT_THRE: 0.1
+            STU_TO_TEA_THRE: 0.0
+
+
+
+MODEL_TEACHER:
+    NAME: TransFusion
+    IS_TEACHER: True
+
+    VFE:
+        NAME: MeanVFE
+
+    BACKBONE_3D:
+        NAME: VoxelResBackBone8x
+        USE_BIAS: False
+
+    MAP_TO_BEV:
+        NAME: HeightCompression
+        NUM_BEV_FEATURES: 256
+
+    BACKBONE_2D:
+        NAME: BaseBEVBackbone
+        LAYER_NUMS: [5, 5]
+        LAYER_STRIDES: [1, 2]
+        NUM_FILTERS: [128, 256]
+        UPSAMPLE_STRIDES: [1, 2]
+        NUM_UPSAMPLE_FILTERS: [256, 256]
+        USE_CONV_FOR_NO_STRIDE: True
+
+
+    DENSE_HEAD:
+        CLASS_AGNOSTIC: False
+        NAME: TransFusionHead
+
+        USE_BIAS_BEFORE_NORM: False
+
+        NUM_PROPOSALS: 300
+        HIDDEN_CHANNEL: 128
+        NUM_CLASSES: len(CLASS_NAMES)
+        NUM_HEADS: 8
+        NMS_KERNEL_SIZE: 3
+        FFN_CHANNEL: 256
+        DROPOUT: 0.1
+        BN_MOMENTUM: 0.1
+        ACTIVATION: relu
+
+        NUM_HM_CONV: 2
+        SEPARATE_HEAD_CFG:
+            HEAD_ORDER: ['center', 'height', 'dim', 'rot']
+            HEAD_DICT: {
+                'center': {'out_channels': 2, 'num_conv': 2},
+                'height': {'out_channels': 1, 'num_conv': 2},
+                'dim': {'out_channels': 3, 'num_conv': 2},
+                'rot': {'out_channels': 2, 'num_conv': 2},
+            }
+    
+        TARGET_ASSIGNER_CONFIG:
+            FEATURE_MAP_STRIDE: 8
+            DATASET: waymo
+            GAUSSIAN_OVERLAP: 0.1
+            MIN_RADIUS: 2
+            HUNGARIAN_ASSIGNER:
+                cls_cost: {'gamma': 2.0, 'alpha': 0.25, 'weight': 0.6}
+                reg_cost: {'weight': 2.0}
+                iou_cost: {'weight': 2.0}
+      
+        LOSS_CONFIG:
+            LOSS_WEIGHTS: {
+                    'cls_weight': 1.0,
+                    'bbox_weight': 2.0,
+                    'hm_weight': 1.0,
+                    'code_weights': [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+                }
+            LOSS_CLS:
+                use_sigmoid: True
+                gamma: 2.0
+                alpha: 0.25
+          
+        POST_PROCESSING:
+            SCORE_THRESH: 0.0
+            POST_CENTER_RANGE: [-80, -80, -10.0, 80, 80, 10.0]
+
+    POST_PROCESSING:
+        RECALL_THRESH_LIST: [0.3, 0.5, 0.7]
+        SCORE_THRESH: 0.1
+        OUTPUT_RAW_SCORE: False
+        EVAL_METRIC: waymo
+        EVAL_CLASSES: {
+            'LEVEL_2/AP': [ 'OBJECT_TYPE_TYPE_VEHICLE_LEVEL_2/AP',
+                            'OBJECT_TYPE_TYPE_PEDESTRIAN_LEVEL_2/AP',
+                            'OBJECT_TYPE_TYPE_CYCLIST_LEVEL_2/AP'
+            ],
+            'LEVEL_2/APH': [ 'OBJECT_TYPE_TYPE_VEHICLE_LEVEL_2/APH',
+                             'OBJECT_TYPE_TYPE_PEDESTRIAN_LEVEL_2/APH',
+                             'OBJECT_TYPE_TYPE_CYCLIST_LEVEL_2/APH'
+            ]
+        }
+
+
+
+OPTIMIZATION:
+    BATCH_SIZE_PER_GPU: 4
+    NUM_EPOCHS: 30
+
+    OPTIMIZER: adam_onecycle
+    LR: 0.003
+    WEIGHT_DECAY: 0.01
+    MOMENTUM: 0.9
+
+    MOMS: [0.95, 0.85]
+    PCT_START: 0.4
+    DIV_FACTOR: 10
+    DECAY_STEP_LIST: [35, 45]
+    LR_DECAY: 0.1
+    LR_CLIP: 0.0000001
+
+    LR_WARMUP: False
+    WARMUP_EPOCH: 1
+
+    GRAD_NORM_CLIP: 10
+
+    REMAP_PRETRAIN:
+        ENABLED: False
+        WAY: BN_SCALE
+        BN_SCALE:
+            ABS: True
+        OFA:
+            l1_norm: max
+
+KD:
+    ENABLED: True
+    TEACHER_MODE: eval # train or eval
+    DIFF_VOXEL: False
+
+    MASK:
+        SCORE_MASK: False
+        FG_MASK: False
+        BOX_MASK: False
+        DIF_MASK: True
+
+    LOGIT_KD:
+        ENABLED: False
+        # decode prediction to bounding boxes or not in logit kd
+        MODE: raw_pred # [raw_pred, decoded_boxes, target]
+        ALIGN: {
+            MODE: interpolate,
+            target: teacher,
+            mode: bilinear, # nearest, linear, bilinear, bicubic, trilinear, area
+            align_corners: True,
+            align_channel: False
+        }
+
+    FEATURE_KD:
+        ENABLED: True
+
+        FEATURE_NAME: cls_preds
+        FEATURE_NAME_TEA: cls_preds
+
+        # Align feature map
+        ALIGN: {
+            ENABLED: False,
+            MODE: interpolate,
+            target: teacher,
+
+          # interpolate params
+            mode: bilinear, # nearest, linear, bilinear, bicubic, trilinear, area
+            align_corners: True,
+            align_channel: False,
+
+          # conv params
+            num_filters: [192, 384], # [in_channel, out_channel]
+            use_norm: True,
+            use_act: False,
+            kernel_size: 3,
+            groups: 1,
+        }
+
+        ROI_POOL:
+            ENABLED: True
+            GRID_SIZE: 7
+            DOWNSAMPLE_RATIO: 1
+            ROI: gt # ['gt', 'tea', 'stu']
+            THRESH: 0.0 # for teacher prediction for student prediction
+
+    LABEL_ASSIGN_KD:
+        ENABLED: True
+        USE_STU: True
+        SCORE_TYPE: iou_modified
+        USE_GT: True
+        GT_FIRST: False # when concatenate the gt boxes and target predictions,
+        # target boxes selection
+        SCORE_THRESH: [ 0.6, 0.6, 0.6 ]
+        GT_THRESH: [ 0.7, 0.7, 0.7 ]
+
+    NMS_CONFIG:
+        ENABLED: False
+        NMS_TYPE: nms_gpu
+        NMS_THRESH: 0.7
+        NMS_PRE_MAXSIZE: 4096
+        NMS_POST_MAXSIZE: 500
+
+
+KD_LOSS:
+    ENABLED: True
+
+    FEATURE_LOSS: {
+        mode: former2anchor,
+        type: MSELoss, # [SmoothL1Loss, MSELoss]
+        cls_weights: 0.2,
+        reg_weights: 0.5,
+        code_weights: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+        
+        use_cls: True
+
+    }
