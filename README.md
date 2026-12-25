@@ -2,7 +2,6 @@
 
 # CDEP: Cross Mechanism Distillation and Efficient Pruning Framework for Lightweight 3D Object Detection (Under Review)
 
-**A practical guide to training and compressing LiDAR-based 3D object detectors**
 
 ![Task](https://img.shields.io/badge/Task-LiDAR%203D%20Detection-2563eb?style=for-the-badge)
 
