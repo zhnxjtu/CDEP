@@ -16,20 +16,11 @@ This guide uses experiments on **WOD-mini** to demonstrate the complete compress
 
 ### Pipeline at a glance
 
-
-
-```mermaid
-flowchart TD
-    A["Environment Setup<br/>and Data Preparation"] --> B["Train Raw Detectors"]
-    B --> C["Generate Filter-Importance<br/>Metrics with MFPr"]
-    C --> D{"Choose Compression Setting"}
-    D --> E["KD Only<br/>Retention Ratio = 1.0"]
-    D --> F["KD + Pruning<br/>Retention Ratio = 0.75"]
-    D --> G["Pruning + Fine-tuning<br/>Without KD (Optional)"]
-    E --> H["Compressed Detector"]
-    F --> H
-    G --> H
-```
+<p align="center">
+  <img src="assets/cdep.jpg"
+       alt="CDEP Framework for lightweight LiDAR-based 3D object detection."
+       width="90%">
+</p>
 
 ## Contents
 
@@ -38,7 +29,7 @@ flowchart TD
 - [3. Generate Filter-Importance Metrics](#3-generate-filter-importance-metrics-for-pruning)
 - [4. Compress Detectors Using CDEP](#4-compress-detectors-using-cdep)
 - [5. Run the Pipeline Script](#5-run-the-pipeline-script)
-- [6. Train BEVFusion](#6-train-bevfusion-optional)
+- [6. Train BEVFusion](#6-train-bevfusion-if-needed)
 
 ---
 
