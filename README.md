@@ -28,8 +28,8 @@ This guide uses experiments on **WOD-mini** to demonstrate the complete compress
 - [3. Generate Filter-Importance Metrics](#3-generate-filter-importance-metrics-for-pruning)
 - [4. Compress Detectors Using CDEP](#4-compress-detectors-using-cdep)
 - [5. Run the Pipeline Script](#5-run-the-pipeline-script)
-- [6. Calculate Parameters and FLOPs](#6-calculate-parameters-and-flops)
-- [Train BEVFusion](#6-train-bevfusion-if-needed)
+- [6. Calculate Parameters and FLOPs](#6-calculate-parameters-and-flops-if-needed)
+- [Train BEVFusion](#train-bevfusion-if-needed)
 
 ---
 
@@ -205,7 +205,7 @@ sh script/cdep_pipeline.sh
 ```
 
 
-## 6. Calculate Parameters and FLOPs
+## 6. Calculate Parameters and FLOPs (if needed)
 
 Please refer to [SparseKD](https://github.com/CVMI-Lab/SparseKD/blob/master/docs/INSTALL.md) for instructions on installing Thop, and run:
 
