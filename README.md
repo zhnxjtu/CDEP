@@ -3,7 +3,10 @@
 # CDEP: Cross Mechanism Distillation and Efficient Pruning Framework for Lightweight 3D Object Detection (Under Review)
 
 
-![Task](https://img.shields.io/badge/Task-LiDAR%203D%20Detection-2563eb?style=for-the-badge)
+![Task](https://img.shields.io/badge/Task-3D%20Object%20Detection-2563EB?style=flat-square)
+![Research Area](https://img.shields.io/badge/Research%20Area-Network%20Pruning-159D83?style=flat-square)
+![Research Area](https://img.shields.io/badge/Research%20Area-Knowledge%20Distillation-8155B8?style=flat-square)
+![Research Area](https://img.shields.io/badge/Research%20Area-Model%20Compression-6B7280?style=flat-square)
 
 </div>
 
