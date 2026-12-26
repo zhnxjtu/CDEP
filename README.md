@@ -209,19 +209,29 @@ sh script/cdep_pipeline.sh
 
 Please refer to [SparseKD](https://github.com/CVMI-Lab/SparseKD/blob/master/docs/INSTALL.md) for instructions on installing Thop, and run:
 
+<details>
+<summary><strong>CenterPoint-X1.0 on WOD-mini</strong></summary>
+
 ```bash
 python test.py \
-       --cfg_file ../output/wod_PDKD/tf-cp-x1.0/v1/tf-cp-x1.0.yaml --batch_size 1 \
-       --ckpt ../output/wod_PDKD/tf-cp-x1.0/v1/ckpt/checkpoint_epoch_30.pth \
+       --cfg_file ../output/waymo_cdep/wod_mini/tf-cp-x1.0/v1/tf-cp-x1.0.yaml --batch_size 1 \
+       --ckpt ../output/waymo_cdep/wod_mini/tf-cp-x1.0/v1/ckpt/checkpoint_epoch_30.pth \
        --infer_time --cal_params --set DATA_CONFIG.DATA_SPLIT.test infer_time DATA_CONFIG.SAMPLED_INTERVAL.test 2
 ```
 
+</details>
+
+<details>
+<summary><strong>CenterPoint-X0.75 on WOD-mini</strong></summary>
+
 ```bash
 python test_with_pruning_res.py \
-        --cfg_file ../output/wod_PDKD/tf-cp-x0.75/v1/tf-cp-x0.75.yaml --batch_size 1 \
-        --ckpt ../output/wod_PDKD/tf-cp-x0.75/v1/ckpt/checkpoint_epoch_30.pth \
+        --cfg_file ../output/waymo_cdep/wod_mini/tf-cp-x0.75/v1/tf-cp-x0.75.yaml --batch_size 1 \
+        --ckpt ../output/waymo_cdep/wod_mini/tf-cp-x0.75/v1/ckpt/checkpoint_epoch_30.pth \
         --infer_time --cal_params --set DATA_CONFIG.DATA_SPLIT.test infer_time DATA_CONFIG.SAMPLED_INTERVAL.test 2
 ```
+
+</details>
 
 
 ## Train BEVFusion (if needed)
