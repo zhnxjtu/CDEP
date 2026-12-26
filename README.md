@@ -28,7 +28,8 @@ This guide uses experiments on **WOD-mini** to demonstrate the complete compress
 - [3. Generate Filter-Importance Metrics](#3-generate-filter-importance-metrics-for-pruning)
 - [4. Compress Detectors Using CDEP](#4-compress-detectors-using-cdep)
 - [5. Run the Pipeline Script](#5-run-the-pipeline-script)
-- [6. Train BEVFusion](#6-train-bevfusion-if-needed)
+- [6. Calculate Parameters and FLOPs](#6-calculate-parameters-and-flops)
+- [Train BEVFusion](#6-train-bevfusion-if-needed)
 
 ---
 
@@ -203,11 +204,34 @@ Run the script with:
 sh script/cdep_pipeline.sh
 ```
 
-## 6. Train BEVFusion (if needed)
+
+## 6. Calculate Parameters and FLOPs
+
+Please refer to [SparseKD](https://github.com/CVMI-Lab/SparseKD/blob/master/docs/INSTALL.md) for instructions on installing Thop, and run:
+
+```bash
+python test.py \
+       --cfg_file ../output/wod_PDKD/tf-cp-x1.0/v1/tf-cp-x1.0.yaml --batch_size 1 \
+       --ckpt ../output/wod_PDKD/tf-cp-x1.0/v1/ckpt/checkpoint_epoch_30.pth \
+       --infer_time --cal_params --set DATA_CONFIG.DATA_SPLIT.test infer_time DATA_CONFIG.SAMPLED_INTERVAL.test 2
+```
+
+```bash
+python test_with_pruning_res.py \
+        --cfg_file ../output/wod_PDKD/tf-cp-x0.75/v1/tf-cp-x0.75.yaml --batch_size 1 \
+        --ckpt ../output/wod_PDKD/tf-cp-x0.75/v1/ckpt/checkpoint_epoch_30.pth \
+        --infer_time --cal_params --set DATA_CONFIG.DATA_SPLIT.test infer_time DATA_CONFIG.SAMPLED_INTERVAL.test 2
+```
+
+
+## Train BEVFusion (if needed)
 
 Following the [OpenPCDet](https://github.com/open-mmlab/OpenPCDet) instructions, please download pretrained parameters for image backbone [here](https://drive.google.com/file/d/1v74WCt4_5ubjO7PciA5T0xhQc9bz_jZu/view?usp=share_link), and specify the [path](https://github.com/zhnxjtu/CDEP/blob/52760672a20270c119985800e4f9b3ffd5f92aec/tools/cfgs/nuscenes_models/bevfusion.yaml#L88) in config. 
 
 
+## Acknowledgement
+
+Our code is heavily based on [OpenPCDet](https://github.com/open-mmlab/OpenPCDet) and [SparseKD](https://github.com/CVMI-Lab/SparseKD). Thanks for their awesome codebase.
 
 ---
 
